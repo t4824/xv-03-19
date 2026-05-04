@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Claude Skills for B2B Marketing — Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body, #root {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #F0F0F5;
+    color: #0A0A2E;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const COLORS = {
+  bg: "#FFFFFF",
+  outerFrame: "#F0F0F5",
+  headingDark: "#0A0A2E",
+  accentBlue: "#2D6BE4",
+  pillBorder: "#2D6BE4",
+  pillText: "#2D6BE4",
+  coverFrom: "#E8E8F5",
+  coverTo: "#FFFFFF",
+  muted: "#5A5A7A",
+  softBlue: "#EAF1FF",
+};
+
+const SLIDES = [
+  { kind: "cover", category: null, next: "Why it matters" },
+  { kind: "shift", category: "Why it matters", next: "The agentic gap" },
+  { kind: "gap", category: "The agentic gap", next: "The guide" },
+  { kind: "guide", category: "The guide", next: "The 5 skills" },
+  { kind: "skills", category: "The 5 skills", next: "Who it's for" },
+  { kind: "audience", category: "Who it's for", next: "Get the guide" },
+  { kind: "cta", category: "Get the guide", next: null },
+];
+
+const total = SLIDES.length;
+
+function Pill({ children, filled }) {
+  return (
+    <span style={{
+      display: "inline-flex",
+      alignItems: "center",
+      padding: "6px 14px",
+      borderRadius: 999,
+      border: `1.5px solid ${COLORS.pillBorder}`,
+      background: filled ? COLORS.accentBlue : "transparent",
+      color: filled ? "#fff" : COLORS.pillText,
+      fontSize: 13,
+      fontWeight: 600,
+      letterSpacing: 0.2,
+      whiteSpace: "nowrap",
+    }}>{children}</span>
+  );
+}
+
+function Breadcrumb({ label }) {
+  if (!label) return <div style={{ height: 22 }} />;
+  return (
+    <div style={{
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 6,
+      color: COLORS.accentBlue,
+      fontWeight: 600,
+      fontSize: 13,
+      letterSpacing: 0.2,
+    }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function NextLink({ label, onClick }) {
+  if (!label) return <div />;
+  return (
+    <button onClick={onClick} style={{
+      background: "transparent",
+      border: "none",
+      cursor: "pointer",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 6,
+      color: COLORS.accentBlue,
+      fontWeight: 700,
+      fontSize: 14,
+      padding: 0,
+      fontFamily: "inherit",
+    }}>
+      <span>{label}</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  );
+}
+
+function PageCounter({ index }) {
+  const text = `${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+  return (
+    <span style={{
+      display: "inline-flex",
+      alignItems: "center",
+      padding: "6px 14px",
+      borderRadius: 999,
+      background: COLORS.softBlue,
+      color: COLORS.accentBlue,
+      fontSize: 12,
+      fontWeight: 700,
+      letterSpacing: 1,
+    }}>{text}</span>
+  );
+}
+
+function CoverSlide() {
+  return (
+    <div style={{
+      position: "absolute", inset: 0,
+      background: `linear-gradient(160deg, ${COLORS.coverFrom} 0%, ${COLORS.coverTo} 70%)`,
+      borderRadius: 20,
+      padding: 48,
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "space-between",
+    }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <div style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "6px 14px",
+          borderRadius: 999,
+          background: "#fff",
+          border: `1.5px solid ${COLORS.accentBlue}`,
+          color: COLORS.accentBlue,
+          fontWeight: 700,
+          fontSize: 12,
+          letterSpacing: 1,
+        }}>
+          <span style={{ width: 6, height: 6, background: COLORS.accentBlue, borderRadius: 999 }} />
+          B2B GUIDE
+        </div>
+      </div>
+      <div>
+        <h1 style={{
+          fontSize: 42,
+          fontWeight: 900,
+          lineHeight: 1.08,
+          letterSpacing: -1,
+          margin: "0 0 20px",
+          color: COLORS.headingDark,
+        }}>
+          Claude Skills Are Absolutely Insane for B2B Marketing Teams <span style={{ display: "inline-block" }}>🚀</span>
+        </h1>
+        <p style={{
+          fontSize: 17,
+          color: COLORS.muted,
+          margin: 0,
+          maxWidth: 560,
+          lineHeight: 1.45,
+          fontWeight: 500,
+        }}>
+          How the most cracked marketers are running full creator campaigns from inside Claude.
+        </p>
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Pill>B2B</Pill>
+        <Pill>CREATOR-LED GROWTH</Pill>
+      </div>
+    </div>
+  );
+}
+
+function ShiftSlide() {
+  return (
+    <SlideShell>
+      <h2 style={headingStyle}>Marketers are replacing 5+ tools with one</h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 24 }}>
+        <BulletRow label="Now" text="Run whole creator campaigns from inside Claude" />
+        <BulletRow label="Soon" text="Start your day in Claude, not Notion + Sheets + Slack" />
+      </div>
+      <p style={{ ...bodyStyle, marginTop: 28 }}>
+        The most cracked B2B marketers are already doing most of their job from there.
+      </p>
+    </SlideShell>
+  );
+}
+
+function BulletRow({ label, text }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <Pill filled>{label}</Pill>
+      <span style={{ fontSize: 17, fontWeight: 600, color: COLORS.headingDark }}>{text}</span>
+    </div>
+  );
+}
+
+function GapSlide() {
+  return (
+    <SlideShell>
+      <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 32, alignItems: "center" }}>
+        <div>
+          <h2 style={headingStyle}>UI isn't dying — but the agentic experience needs to match</h2>
+          <p style={{ ...bodyStyle, marginTop: 16 }}>
+            People are already deciding on software by just looking at API and MCP docs. The best companies are building for both.
+          </p>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <VisualBlock title="Great UI" />
+          <VisualBlock title="Great Agentic UX" />
+        </div>
+      </div>
+    </SlideShell>
+  );
+}
+
+function VisualBlock({ title }) {
+  return (
+    <div style={{
+      borderRadius: 20,
+      background: "linear-gradient(135deg, #EAF1FF 0%, #F4F4FB 100%)",
+      padding: 22,
+      border: "1px solid #E5E5F0",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      boxShadow: "0 8px 24px rgba(10,10,46,0.05)",
+    }}>
+      <span style={{ fontWeight: 800, fontSize: 18, color: COLORS.headingDark }}>{title}</span>
+      <span style={{ fontSize: 22 }}>✅</span>
+    </div>
+  );
+}
+
+function GuideSlide() {
+  const items = [
+    "5 Claude skills for B2B creator-led growth",
+    "Build foundations: ICP docs, creator data, case studies",
+    "Step-by-step: build and upload your first skill",
+    "A ready-to-use skill template to copy and customise",
+  ];
+  return (
+    <SlideShell>
+      <h2 style={headingStyle}>I put together a full guide: <span style={{ color: COLORS.accentBlue }}>B2B Creator-Led Growth × Claude</span></h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 24 }}>
+        {items.map((t, i) => (
+          <div key={i} style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            background: "#F7F8FC",
+            border: "1px solid #ECECF5",
+            borderRadius: 16,
+            padding: "14px 18px",
+          }}>
+            <span style={{ color: COLORS.accentBlue, fontSize: 18, fontWeight: 800 }}>↳</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: COLORS.headingDark }}>{t}</span>
+          </div>
+        ))}
+      </div>
+    </SlideShell>
+  );
+}
+
+function SkillsSlide() {
+  const skills = [
+    "Ideal Creator Profile Building",
+    "Creator-Led Growth Strategy Creation",
+    "Mastering Creator Negotiations",
+    "LinkedIn Hook and Angle Generation",
+    "LinkedIn Creator Brief Writing",
+  ];
+  return (
+    <SlideShell>
+      <h2 style={headingStyle}>5 Claude Skills Covered</h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 24 }}>
+        {skills.map((s, i) => (
+          <div key={i} style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            background: COLORS.accentBlue,
+            color: "#fff",
+            borderRadius: 999,
+            padding: "12px 18px",
+            boxShadow: "0 6px 18px rgba(45,107,228,0.25)",
+          }}>
+            <span style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minWidth: 28, height: 28,
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.18)",
+              fontWeight: 800,
+              fontSize: 13,
+            }}>{i + 1}</span>
+            <span style={{ fontWeight: 700, fontSize: 15 }}>{s}</span>
+          </div>
+        ))}
+      </div>
+    </SlideShell>
+  );
+}
+
+function AudienceSlide() {
+  const cards = [
+    { emoji: "🎯", text: "GTM teams building 2026 strategy" },
+    { emoji: "✍️", text: "Content teams running LinkedIn campaigns" },
+    { emoji: "🤝", text: "Agencies managing creator partnerships" },
+  ];
+  return (
+    <SlideShell>
+      <h2 style={headingStyle}>Built for B2B teams going all-in on creator-led growth</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14, marginTop: 28 }}>
+        {cards.map((c, i) => (
+          <div key={i} style={{
+            background: "linear-gradient(160deg, #F4F4FB 0%, #FFFFFF 100%)",
+            border: "1px solid #ECECF5",
+            borderRadius: 18,
+            padding: 20,
+            minHeight: 160,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            boxShadow: "0 8px 24px rgba(10,10,46,0.04)",
+          }}>
+            <div style={{ fontSize: 30 }}>{c.emoji}</div>
+            <div style={{ fontWeight: 700, fontSize: 15, color: COLORS.headingDark, lineHeight: 1.3 }}>{c.text}</div>
+          </div>
+        ))}
+      </div>
+    </SlideShell>
+  );
+}
+
+function CTASlide() {
+  return (
+    <SlideShell>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", paddingTop: 8 }}>
+        <h2 style={{ ...headingStyle, fontSize: 38 }}>
+          Build Creator-Led Growth Into Your <span style={{ color: COLORS.accentBlue }}>2026 GTM Strategy</span>
+        </h2>
+        <p style={{ ...bodyStyle, marginTop: 16, maxWidth: 600 }}>
+          Get the full guide — includes skill templates, ICP frameworks, and step-by-step instructions.
+        </p>
+        <div style={{ marginTop: 28 }}>
+          <button style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+            background: COLORS.accentBlue,
+            color: "#fff",
+            border: "none",
+            padding: "16px 26px",
+            borderRadius: 999,
+            fontWeight: 800,
+            fontSize: 16,
+            cursor: "pointer",
+            fontFamily: "inherit",
+            boxShadow: "0 10px 28px rgba(45,107,228,0.35)",
+          }}>
+            Get the Guide
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+        </div>
+        <p style={{ marginTop: 28, color: COLORS.muted, fontSize: 13, fontWeight: 500 }}>
+          Edit your strategy. Own your pipeline.
+        </p>
+      </div>
+    </SlideShell>
+  );
+}
+
+function SlideShell({ children }) {
+  return (
+    <div style={{
+      position: "absolute", inset: 0,
+      background: COLORS.bg,
+      borderRadius: 20,
+      padding: 44,
+      display: "flex",
+      flexDirection: "column",
+    }}>
+      {children}
+    </div>
+  );
+}
+
+const headingStyle = {
+  fontSize: 32,
+  fontWeight: 900,
+  lineHeight: 1.12,
+  letterSpacing: -0.6,
+  margin: 0,
+  color: COLORS.headingDark,
+};
+
+const bodyStyle = {
+  fontSize: 16,
+  fontWeight: 400,
+  lineHeight: 1.5,
+  color: COLORS.muted,
+  margin: 0,
+};
+
+function renderSlideContent(kind) {
+  switch (kind) {
+    case "cover": return <CoverSlide />;
+    case "shift": return <ShiftSlide />;
+    case "gap": return <GapSlide />;
+    case "guide": return <GuideSlide />;
+    case "skills": return <SkillsSlide />;
+    case "audience": return <AudienceSlide />;
+    case "cta": return <CTASlide />;
+    default: return null;
+  }
+}
+
+function Carousel() {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+
+  const go = useCallback((next) => {
+    setDirection(next > index ? 1 : -1);
+    setIndex(Math.max(0, Math.min(total - 1, next)));
+  }, [index]);
+
+  const goNext = useCallback(() => {
+    if (index < total - 1) go(index + 1);
+  }, [index, go]);
+  const goPrev = useCallback(() => {
+    if (index > 0) go(index - 1);
+  }, [index, go]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowRight") goNext();
+      if (e.key === "ArrowLeft") goPrev();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goNext, goPrev]);
+
+  const slide = SLIDES[index];
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+      background: COLORS.outerFrame,
+    }}>
+      <div style={{
+        width: "min(880px, 100%)",
+        position: "relative",
+      }}>
+        {/* Card */}
+        <div style={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: "1 / 1",
+          maxHeight: "78vh",
+          background: COLORS.bg,
+          borderRadius: 20,
+          boxShadow: "0 20px 60px rgba(10,10,46,0.10)",
+          overflow: "hidden",
+        }}>
+          {/* Slide stack with transitions */}
+          {SLIDES.map((s, i) => {
+            const active = i === index;
+            const offset = i === index ? 0 : (i < index ? -40 : 40);
+            return (
+              <div key={i} style={{
+                position: "absolute", inset: 0,
+                opacity: active ? 1 : 0,
+                transform: `translateX(${active ? 0 : offset}px)`,
+                transition: "opacity 360ms ease, transform 360ms ease",
+                pointerEvents: active ? "auto" : "none",
+              }}>
+                {renderSlideContent(s.kind)}
+              </div>
+            );
+          })}
+
+          {/* Top-left breadcrumb (overlay) */}
+          <div style={{
+            position: "absolute",
+            top: 22, left: 24,
+            zIndex: 5,
+          }}>
+            <Breadcrumb label={slide.category} />
+          </div>
+
+          {/* Top-right page counter */}
+          <div style={{
+            position: "absolute",
+            top: 20, right: 22,
+            zIndex: 5,
+          }}>
+            <PageCounter index={index} />
+          </div>
+
+          {/* Bottom-right next link */}
+          <div style={{
+            position: "absolute",
+            bottom: 22, right: 24,
+            zIndex: 5,
+          }}>
+            <NextLink label={slide.next ? `${slide.next} >` : null} onClick={goNext} />
+          </div>
+
+          {/* Bottom-left tags on cover only */}
+          {slide.kind === "cover" && (
+            <div style={{
+              position: "absolute",
+              bottom: 22, left: 24,
+              zIndex: 5,
+              display: "flex", gap: 8,
+            }}>
+              <span style={chipStyle}>HIGHLIGHTS</span>
+              <span style={chipStyle}>2026</span>
+            </div>
+          )}
+        </div>
+
+        {/* Controls */}
+        <div style={{
+          marginTop: 22,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+        }}>
+          <button onClick={goPrev} disabled={index === 0} aria-label="Previous slide" style={navBtnStyle(index === 0)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            {SLIDES.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => go(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                style={{
+                  width: i === index ? 22 : 8,
+                  height: 8,
+                  borderRadius: 999,
+                  background: i === index ? COLORS.accentBlue : "#D5D5E2",
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 240ms ease",
+                  padding: 0,
+                }}
+              />
+            ))}
+          </div>
+
+          <button onClick={goNext} disabled={index === total - 1} aria-label="Next slide" style={navBtnStyle(index === total - 1)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const chipStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  padding: "6px 12px",
+  borderRadius: 999,
+  background: "#fff",
+  border: "1px solid #E5E5F0",
+  color: COLORS.headingDark,
+  fontSize: 11,
+  fontWeight: 800,
+  letterSpacing: 1.2,
+};
+
+const navBtnStyle = (disabled) => ({
+  width: 44, height: 44,
+  borderRadius: 999,
+  background: "#fff",
+  border: "1px solid #E5E5F0",
+  color: disabled ? "#B7B7C9" : COLORS.headingDark,
+  cursor: disabled ? "not-allowed" : "pointer",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  boxShadow: "0 6px 16px rgba(10,10,46,0.06)",
+  opacity: disabled ? 0.6 : 1,
+  transition: "all 200ms ease",
+});
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<Carousel />);
+</script>
+</body>
+</html>
